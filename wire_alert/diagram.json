@@ -1,0 +1,338 @@
+{
+ "version": 1,
+ "author": "TMAS",
+ "editor": "wokwi",
+ "parts": [
+  {
+   "type": "wokwi-arduino-uno",
+   "id": "uno",
+   "left": 0,
+   "top": 200,
+   "attrs": {}
+  },
+  {
+   "type": "board-ssd1306",
+   "id": "oled",
+   "left": 90,
+   "top": -20,
+   "attrs": {}
+  },
+  {
+   "type": "board-ds18b20",
+   "id": "heat",
+   "left": -130,
+   "top": 60,
+   "attrs": {
+    "temperature": "28"
+   }
+  },
+  {
+   "type": "wokwi-resistor",
+   "id": "r1",
+   "left": -110,
+   "top": 150,
+   "attrs": {
+    "value": "4700"
+   }
+  },
+  {
+   "type": "wokwi-potentiometer",
+   "id": "knob",
+   "left": -230,
+   "top": 200,
+   "attrs": {
+    "value": "512"
+   }
+  },
+  {
+   "type": "wokwi-text",
+   "id": "t1",
+   "left": -230,
+   "top": 300,
+   "attrs": {
+    "text": "KNOB"
+   }
+  },
+  {
+   "type": "wokwi-potentiometer",
+   "id": "clamp",
+   "left": -230,
+   "top": 350,
+   "attrs": {
+    "value": "512"
+   }
+  },
+  {
+   "type": "wokwi-text",
+   "id": "t2",
+   "left": -270,
+   "top": 450,
+   "attrs": {
+    "text": "CLAMP STAND-IN: leave in the middle"
+   }
+  },
+  {
+   "type": "wokwi-led",
+   "id": "led_green",
+   "left": 480,
+   "top": 20,
+   "attrs": {
+    "color": "green"
+   }
+  },
+  {
+   "type": "wokwi-resistor",
+   "id": "r_green",
+   "left": 380,
+   "top": 60,
+   "attrs": {
+    "value": "220"
+   }
+  },
+  {
+   "type": "wokwi-led",
+   "id": "led_yellow",
+   "left": 480,
+   "top": 100,
+   "attrs": {
+    "color": "yellow"
+   }
+  },
+  {
+   "type": "wokwi-resistor",
+   "id": "r_yellow",
+   "left": 380,
+   "top": 140,
+   "attrs": {
+    "value": "220"
+   }
+  },
+  {
+   "type": "wokwi-led",
+   "id": "led_red",
+   "left": 480,
+   "top": 180,
+   "attrs": {
+    "color": "red"
+   }
+  },
+  {
+   "type": "wokwi-resistor",
+   "id": "r_red",
+   "left": 380,
+   "top": 220,
+   "attrs": {
+    "value": "220"
+   }
+  },
+  {
+   "type": "wokwi-buzzer",
+   "id": "bz",
+   "left": 560,
+   "top": 60,
+   "attrs": {}
+  },
+  {
+   "type": "wokwi-pushbutton",
+   "id": "btn_test",
+   "left": 400,
+   "top": 320,
+   "attrs": {
+    "color": "blue",
+    "label": "TEST"
+   }
+  },
+  {
+   "type": "wokwi-pushbutton",
+   "id": "btn_mute",
+   "left": 530,
+   "top": 320,
+   "attrs": {
+    "color": "yellow",
+    "label": "MUTE"
+   }
+  }
+ ],
+ "connections": [
+  [
+   "uno:5",
+   "r_green:1",
+   "green",
+   []
+  ],
+  [
+   "r_green:2",
+   "led_green:A",
+   "green",
+   []
+  ],
+  [
+   "led_green:C",
+   "uno:GND.1",
+   "black",
+   []
+  ],
+  [
+   "uno:6",
+   "r_yellow:1",
+   "yellow",
+   []
+  ],
+  [
+   "r_yellow:2",
+   "led_yellow:A",
+   "yellow",
+   []
+  ],
+  [
+   "led_yellow:C",
+   "uno:GND.1",
+   "black",
+   []
+  ],
+  [
+   "uno:7",
+   "r_red:1",
+   "red",
+   []
+  ],
+  [
+   "r_red:2",
+   "led_red:A",
+   "red",
+   []
+  ],
+  [
+   "led_red:C",
+   "uno:GND.1",
+   "black",
+   []
+  ],
+  [
+   "uno:8",
+   "bz:2",
+   "purple",
+   []
+  ],
+  [
+   "bz:1",
+   "uno:GND.1",
+   "black",
+   []
+  ],
+  [
+   "uno:3",
+   "btn_test:1.l",
+   "orange",
+   []
+  ],
+  [
+   "btn_test:2.l",
+   "uno:GND.3",
+   "black",
+   []
+  ],
+  [
+   "uno:4",
+   "btn_mute:1.l",
+   "orange",
+   []
+  ],
+  [
+   "btn_mute:2.l",
+   "uno:GND.3",
+   "black",
+   []
+  ],
+  [
+   "oled:GND",
+   "uno:GND.1",
+   "black",
+   []
+  ],
+  [
+   "oled:VCC",
+   "uno:5V",
+   "red",
+   []
+  ],
+  [
+   "oled:SCL",
+   "uno:A5",
+   "purple",
+   []
+  ],
+  [
+   "oled:SDA",
+   "uno:A4",
+   "blue",
+   []
+  ],
+  [
+   "heat:GND",
+   "uno:GND.2",
+   "black",
+   []
+  ],
+  [
+   "heat:VCC",
+   "uno:5V",
+   "red",
+   []
+  ],
+  [
+   "heat:DQ",
+   "uno:2",
+   "gold",
+   []
+  ],
+  [
+   "r1:1",
+   "heat:DQ",
+   "gold",
+   []
+  ],
+  [
+   "r1:2",
+   "uno:5V",
+   "red",
+   []
+  ],
+  [
+   "knob:GND",
+   "uno:GND.2",
+   "black",
+   []
+  ],
+  [
+   "knob:VCC",
+   "uno:5V",
+   "red",
+   []
+  ],
+  [
+   "knob:SIG",
+   "uno:A1",
+   "orange",
+   []
+  ],
+  [
+   "clamp:GND",
+   "uno:GND.2",
+   "black",
+   []
+  ],
+  [
+   "clamp:VCC",
+   "uno:5V",
+   "red",
+   []
+  ],
+  [
+   "clamp:SIG",
+   "uno:A0",
+   "blue",
+   []
+  ]
+ ]
+}
