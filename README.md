@@ -44,6 +44,33 @@ Worth adding, most useful first:
 
 **Skip a mains voltage sensor (such as ZMPT101B).** It must be connected directly to mains, which is dangerous, and overheating comes from current, not from a change in voltage. The watts on the screen are an estimate that assumes 220 V.
 
+## Build it on a breadboard
+
+![Breadboard layout](docs/breadboard.png)
+
+This uses a full-size breadboard (830 holes, columns 1 to 63). Keep the USB cable unplugged while you build. `a45` means row a, column 45. `+45` and `-45` mean the bottom + and − rows at column 45.
+
+If the red and blue lines on your board have a gap in the middle, join each row across the gap with a short wire. Some boards number the rows from the other side, so check yours first.
+
+| Step | Part | Put it in | Wires to add |
+|---|---|---|---|
+| 1 | Power | | Uno 5V to `+2`, Uno GND to `-1` |
+| 2 | Buzzer | − in `c3`, + in `c6` | `e3` to `-3`, `e6` to Uno D8 |
+| 3 | Red LED | short leg `a8`, long leg `a9` | `e8` to `-8`, 220 Ω from `d9` to `g9`, `j9` to Uno D7 |
+| 4 | Yellow LED | short leg `a12`, long leg `a13` | `e12` to `-12`, 220 Ω from `d13` to `g13`, `j13` to Uno D6 |
+| 5 | Green LED | short leg `a16`, long leg `a17` | `e16` to `-16`, 220 Ω from `d17` to `g17`, `j17` to Uno D5 |
+| 6 | MUTE button | legs `d20`, `d22`, `g20`, `g22` | `j20` to Uno D4, `b22` to `-24` |
+| 7 | TEST button | legs `d26`, `d28`, `g26`, `g28` | `j26` to Uno D3, `b28` to `-30` |
+| 8 | DS18B20 | black `a31`, red `a32`, yellow `a36` | `e31` to `-31`, `e32` to `+32`, 4.7 kΩ from `c32` to `c36`, `e36` to Uno D2 |
+| 9 | Knob | GND `a40`, SIG `a41`, VCC `a42` | `e40` to `-40`, `e41` to Uno A1, `e42` to `+42` |
+| 10 | Clamp socket | one lead `a45`, other lead `a49` | 33 Ω from `c45` to `c49`, `e45` to Uno A0 |
+| 11 | Clamp helper parts | 10 kΩ from `b49` to `b53`, 10 kΩ from `d49` to `d54`, 10 µF with + in `i49` and − in `i50` | `e49` to `f49`, `j50` to `-50`, `e53` to `+53`, `e54` to `-54` |
+| 12 | OLED | GND `e59`, VCC `e60`, SCL `e61`, SDA `e62` | `b54` to `b59`, `a53` to `a60`, `c61` to Uno A5, `d62` to Uno A4 |
+
+- Small buttons may only reach from `e` to `f`. Use the same columns and the wires stay the same.
+- If your knob, buzzer or screen has pins in another order or spacing, follow the **names** on the part and move its wires to the matching columns.
+- Before plugging in USB, check that no wire joins the + row directly to the − row.
+
 ## Wiring
 
 ![Everything assembled](docs/assembled.png)
