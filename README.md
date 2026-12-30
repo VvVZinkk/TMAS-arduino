@@ -46,6 +46,10 @@ Worth adding, most useful first:
 
 ## Wiring
 
+![Everything assembled](docs/assembled.png)
+
+The same connections as a simple diagram:
+
 ![Wiring](docs/wiring.png)
 
 | Part | Uno pin |
