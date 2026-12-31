@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Wire alert simulator</title>
+<meta name="claude:search" content="An interactive simulator of an Arduino Uno wire overheating and overload alarm. A person drags sliders for wire heat and current, presses the TEST and MUTE buttons, and runs eight ready-made tests. It shows a large wire with a clamp and heat probe above a dark device with a small screen, three lights and a buzzer. Also known as an Arduino circuit simulation or virtual test bench.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#d5dbe0,#16191c);--ink:light-dark(#111,#f1f3f4);--soft:light-dark(#40484f,#b4bcc3);--panel:light-dark(#fff,#23282d);--line:light-dark(#9aa4ac,#4b545c);--red:light-dark(#d01f12,#ff6b5e)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.5 'Inter Tight',Arial,sans-serif;overflow-x:clip}
+header,main,footer{max-width:1240px;margin:auto;padding:20px max(16px,3vw)}
+h1{font-size:clamp(30px,4.4vw,44px);line-height:1.05;margin:0 0 8px;font-weight:700}
+h2{font-size:21px;line-height:1.2;margin:0 0 10px;font-weight:700}
+p{margin:0;max-width:68ch}header{padding-bottom:12px}
+#wire{display:block;width:100%;height:auto;max-height:250px}
+main{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:24px;padding-top:0}
+#device{background:#1b1f23;color:#fff;border-radius:18px;padding:20px;box-shadow:inset 0 2px 0 #4a525a,0 10px 0 -2px #0006}
+#oled{display:block;width:100%;image-rendering:pixelated;background:#000;border:10px solid #2a5a9c;border-radius:8px}
+.row{display:flex;justify-content:space-between;align-items:end;gap:12px;margin-top:18px;flex-wrap:wrap}
+.led{text-align:center;font-size:14px}.led i{display:block;width:44px;height:44px;border-radius:50%;margin:0 auto 6px;border:3px solid #555d64;background:var(--off)}
+.led.on i{background:var(--on);border-color:#fff;box-shadow:0 0 26px 5px var(--on)}
+#buz i{background:radial-gradient(#ccc 0 12%,#000 14% 40%,#333 42% 46%,#000 48%)}#buz.on i{border-color:#fff;box-shadow:0 0 0 6px #fff5,0 0 0 13px #fff2}
+.tact{width:72px;border:0;background:none;color:#fff;font:inherit;font-size:14px;padding:0;cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none}
+.tact i{display:block;width:52px;height:52px;margin:0 auto 6px;border-radius:9px;border:7px solid #d9dde0;background:var(--c);box-shadow:inset 0 0 0 3px #0005}
+.tact.down i{transform:scale(.9);filter:brightness(.7)}
+#said{margin-top:16px;font-weight:600;min-height:3em}
+#doing{color:#c3cbd1;min-height:3em}
+label{display:block;font-weight:600}
+.ctl{margin-bottom:14px}.ctl div{display:flex;justify-content:space-between;gap:10px}.ctl b{font-size:22px;line-height:1.1;font-variant-numeric:tabular-nums}
+.ctl small{display:block;font-size:14px;color:var(--soft)}
+input[type=range]{width:100%;height:44px;margin:0;accent-color:var(--red);cursor:pointer}
+.check{display:flex;align-items:center;gap:10px;min-height:44px}.check input{width:22px;height:22px;accent-color:var(--red)}
+button.b{font:inherit;font-weight:600;min-height:44px;padding:8px 18px;border-radius:8px;border:2px solid var(--ink);background:none;color:var(--ink);cursor:pointer}
+button.main{background:var(--ink);color:var(--bg)}button:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:3px solid #2f7fff;outline-offset:3px}
+#tests{grid-column:1/-1}
+#tests header{padding:0 0 12px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin:0;max-width:none}
+#list{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,430px),1fr));gap:0 28px;border-top:3px solid var(--ink)}
+#list li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 14px;padding:12px 0;border-bottom:1px solid var(--line);align-items:center}
+#list span{color:var(--soft);font-size:15px;display:block}#list em{grid-column:1/-1;font-style:normal;font-weight:600;font-size:15px}#list em:empty{display:none}
+.bad{color:var(--red)}
+footer{padding-bottom:48px}footer p+p{margin-top:10px}
+@media(max-width:760px){main{grid-template-columns:minmax(0,1fr)}#wire{height:135px}#device{padding:14px}.row{gap:6px}.led i{width:36px;height:36px}.tact{width:56px}.tact i{width:46px;height:46px}}
+@media(prefers-reduced-motion:no-preference){#list li{transition:background .2s}}
+</style></head><body>
+<header><h1>Wire alert simulator</h1><p>This runs the real Arduino program on a simulated Uno. Heat the wire or raise the current, and watch what the alarm does.</p></header>
+<svg id="wire" viewBox="0 0 1240 230" preserveAspectRatio="xMidYMid slice" role="img" aria-label="A wire with a heat sensor taped to it and a current clamp around it" font-family="Inter Tight,Arial" font-weight="600" font-size="20">
+<path d="M790 118V82a60 60 0 0 1 120 0v36" fill="none" stroke="#163c7a" stroke-width="32"/>
+<rect id="glow" y="86" x="-10" width="1260" height="64" rx="20" fill="#ff3b1f" opacity="0"/>
+<rect id="core" y="98" x="-10" width="1260" height="40" fill="#7a4524"/><rect y="103" x="-10" width="1260" height="7" fill="#fff" opacity=".25"/>
+<g id="flow" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".8"></g>
+<g id="probe"><path d="M470 158H560V240" fill="none" stroke="#111" stroke-width="12"/><rect x="330" y="140" width="120" height="26" rx="13" fill="#c4cad0" stroke="#59626a" stroke-width="2"/><rect x="440" y="137" width="34" height="32" rx="4" fill="#111"/><rect x="350" y="90" width="18" height="82" rx="3" fill="#fff"/><rect x="408" y="90" width="18" height="82" rx="3" fill="#fff"/></g>
+<g transform="translate(-90 0)"><rect x="862" y="100" width="156" height="104" rx="14" fill="#2f6fd0" stroke="#163c7a" stroke-width="4"/><path d="M864 134H1016" stroke="#163c7a" stroke-width="4"/><text x="940" y="178" fill="#fff" text-anchor="middle">SCT-013</text><path d="M940 204V240" stroke="#111" stroke-width="12"/></g>
+<text x="400" y="66" text-anchor="middle" fill="currentColor" id="tl">Heat sensor 28.5 °C</text><text x="640" y="66" text-anchor="middle" fill="currentColor" id="al">Current 5.0 A</text>
+</svg>
+<main>
+<section id="device" aria-label="The alarm device">
+<canvas id="oled" width="256" height="128" role="img" aria-label="OLED screen"></canvas>
+<div class="row"><div class="led" id="green" style="--on:#2bea62;--off:#123d1f"><i></i>Green</div><div class="led" id="yellow" style="--on:#ffdc1f;--off:#4a410f"><i></i>Yellow</div><div class="led" id="red" style="--on:#ff3426;--off:#4d1512"><i></i>Red</div><div class="led" id="buz"><i></i>Buzzer</div>
+<button class="tact" id="test" style="--c:#2030ff"><i></i>TEST</button><button class="tact" id="mute" style="--c:#ffe500"><i></i>MUTE</button></div>
+<p id="said" aria-live="polite">Starting the program…</p>
+<p id="doing"></p>
+</section>
+<section aria-label="Controls"><h2>Change what the sensors feel</h2>
+<div class="ctl"><div><label for="temp">Wire heat</label><b id="tempv"></b></div><input type="range" id="temp" min="20" max="90" step="0.5" value="28.5"><small>Warning at 45 °C, danger at 60 °C</small></div>
+<div class="ctl"><div><label for="amps">Current in the wire</label><b id="ampsv"></b></div><input type="range" id="amps" min="0" max="20" step="0.5" value="5"><small id="ampsn"></small></div>
+<div class="ctl"><div><label for="limit">Knob (current limit)</label><b id="limitv"></b></div><input type="range" id="limit" min="2" max="16" step="0.5" value="10"><small>Use the lowest rating on the wire or plug. In demo mode (hold TEST for 3 seconds) the knob acts as the current instead.</small></div>
+<label class="check"><input type="checkbox" id="plugged" checked> Heat sensor is plugged in</label>
+<label class="check"><input type="checkbox" id="sound"> Play the buzzer sound</label>
+<button class="b" id="reset">Restart the Uno</button></section>
+<section id="tests"><header><h2 style="margin:0">Eight tests</h2><button class="b main" id="all">Run all tests</button></header><ol id="list"></ol></section>
+</main>
+<footer><h2>What is real and what is pretend</h2><p><b>Real:</b> the program. It is the code from <a href="https://github.com/VvVZinkk/TMAS-arduino" style="color:inherit">the TMAS-arduino repository</a>, compiled for the Uno, and it decides everything the screen, lights and buzzer do.</p><p><b>Pretend:</b> the parts. The sliders stand in for the heat sensor and the SCT-013 clamp. Real parts can differ a little, and this can't find a loose wire on a breadboard.</p><p id="slow" hidden>Your device is running this slower than real time, so the alarm takes longer to react here.</p></footer>
+<script type="module">
+{
+const $ = id => document.getElementById(id), w = { postMessage() {} };
+let now = {}, busy = false, audio, osc, gain, bootAt = 0;
+// Run the Uno in the background, or in the page itself where that is not allowed.
+let heard = false, moved = false;
+function inPage() {
+  if (heard || moved) return; moved = true;
+  import('./worker.js').then(m => { w.postMessage = m.start(d => w.onmessage({ data: d })); show(); })
+    .catch(() => { $('said').textContent = 'The simulator could not start in this browser. Try a recent version of Chrome, Edge, Safari or Firefox.'; });
+}
+function connect() {
+  try {
+    const bg = new Worker('worker.js', { type: 'module' });
+    bg.onmessage = e => { if (moved) return bg.terminate(); heard = true; w.onmessage(e); };
+    bg.onerror = inPage; w.postMessage = m => bg.postMessage(m); setTimeout(inPage, 6000);
+  } catch { inPage(); }
+}
+
+const ctx = $('oled').getContext('2d');
+function drawScreen(fb) {
+  ctx.fillStyle = '#000'; ctx.fillRect(0, 0, 256, 128); ctx.fillStyle = '#e9f6ff';
+  for (let y = 0; y < 64; y++) for (let x = 0; x < 128; x++) if (fb[(y >> 3) * 128 + x] >> (y & 7) & 1) ctx.fillRect(x * 2, y * 2, 2, 2);
+}
+$('flow').innerHTML = Array.from({ length: 22 }, (_, i) => `<line x1="${i * 60}" x2="${i * 60 + 16}" y1="120" y2="120"/>`).join('');
+
+const words = { SAFE: 'Safe. Heat and current are both below the limits.', WARNING: 'Warning. The wire is getting close to its limit.', DANGER: 'Danger! The wire is too hot or carries too much current.', FAULT: 'Fault. A sensor is not answering, so it will not say safe.' };
+let said = '';
+w.onmessage = ({ data: d }) => {
+  if (d.screen) drawScreen(d.screen);
+  now = d;
+  for (const c of ['green', 'yellow', 'red']) $(c).classList.toggle('on', d[c]);
+  $('buz').classList.toggle('on', d.hz > 0);
+  if (osc) { if (d.hz) osc.frequency.value = d.hz; gain.gain.value = d.hz && $('sound').checked ? 0.06 : 0; }
+  const s = d.status ? words[d.status.state] + (d.status.mode === 'demo' ? ' Demo mode is on: the knob acts as the current.' : '') : 'Starting the program…';
+  if (s !== said) $('said').textContent = said = s;
+  $('slow').hidden = !(d.time > 5 && d.speed < 0.8);
+};
+
+function show() {
+  const t = +$('temp').value, a = +$('amps').value, l = +$('limit').value, p = $('plugged').checked;
+  $('tempv').textContent = t.toFixed(1) + ' °C'; $('ampsv').textContent = a.toFixed(1) + ' A'; $('limitv').textContent = l.toFixed(1) + ' A';
+  $('ampsn').textContent = `Warning at ${(l * 0.8).toFixed(1)} A, danger at ${l.toFixed(1)} A`;
+  $('tl').textContent = p ? `Heat sensor ${t.toFixed(1)} °C` : 'Heat sensor unplugged'; $('al').textContent = `Current ${a.toFixed(1)} A`;
+  $('probe').setAttribute('opacity', p ? 1 : 0.25);
+  const h = Math.max(0, Math.min(1, (t - 35) / 40));
+  $('glow').setAttribute('opacity', h * 0.6); $('core').setAttribute('fill', `rgb(${122 + 110 * h},${69 - 15 * h},${36 - 10 * h})`);
+  $('flow').setAttribute('opacity', a ? 0.25 + a / 27 : 0);
+  w.postMessage({ set: { temp: t, amps: a, limit: l, plugged: p } });
+}
+for (const id of ['temp', 'amps', 'limit', 'plugged']) $(id).addEventListener('input', show);
+const set = o => { for (const k in o) k === 'plugged' ? $(k).checked = o[k] : $(k).value = o[k]; show(); };
+
+const still = matchMedia('(prefers-reduced-motion: reduce)').matches; let x = 0;
+if (!still) requestAnimationFrame(function move() { x = (x + (+$('amps').value) * 0.25) % 60; $('flow').setAttribute('transform', `translate(${x - 60} 0)`); requestAnimationFrame(move); });
+
+const press = (pin, id, down) => { $(id).classList.toggle('down', down); w.postMessage({ pin, down }); };
+for (const [id, pin] of [['test', 3], ['mute', 4]]) {
+  const b = $(id);
+  b.addEventListener('pointerdown', e => { b.setPointerCapture(e.pointerId); press(pin, id, true); });
+  for (const e of ['pointerup', 'pointercancel']) b.addEventListener(e, () => press(pin, id, false));
+  b.addEventListener('keydown', e => { if (!e.repeat && (e.key === ' ' || e.key === 'Enter')) { e.preventDefault(); press(pin, id, true); } });
+  b.addEventListener('keyup', () => press(pin, id, false)); b.addEventListener('blur', () => press(pin, id, false));
+  b.addEventListener('contextmenu', e => e.preventDefault());
+}
+$('sound').addEventListener('change', () => {
+  if (!audio) { audio = new AudioContext(); osc = audio.createOscillator(); gain = audio.createGain(); osc.type = 'square'; gain.gain.value = 0; osc.connect(gain).connect(audio.destination); osc.start(); }
+  audio.resume();
+});
+$('reset').addEventListener('click', () => { w.postMessage({ reset: true }); show(); });
+
+// ---- tests. Times are in the Uno's own seconds.
+const sleep = async s => { const t = now.time; while (now.time < t + s && now.time >= t) await new Promise(r => setTimeout(r, 30)); };
+const state = () => now.status?.state;
+const until = async (ok, max) => { const t = now.time; while (now.time < t + max) { if (ok()) return true; await sleep(0.05); } return ok(); };
+// Watch for a while and report which lights came on and whether it made a sound.
+const watch = async s => { const r = { green: false, yellow: false, red: false, sound: false, states: new Set() }, t = now.time; while (now.time < t + s) { for (const c of ['green', 'yellow', 'red']) r[c] ||= now[c]; r.sound ||= now.hz > 0; r.states.add(state()); await sleep(0.03); } return r; };
+const normal = { temp: 28.5, amps: 5, limit: 10, plugged: true };
+// Always start from a settled SAFE. The state is reported once a second, so give it time to catch up.
+const settle = async () => { set(normal); await sleep(1.3); const ok = await until(() => state() === 'SAFE', 8); await sleep(0.3); return ok; };
+const reach = async (o, st) => { await settle(); set(o); return until(() => state() === st, 9); };
+const only = (r, st) => r.states.size === 1 && r.states.has(st);
+const T = [
+  ['Normal use', '28.5 °C and 5 A. Should stay green and quiet.', async () => { await settle(); const r = await watch(3); return [only(r, 'SAFE') && r.green && !r.red && !r.sound, 'Green light, no sound']; }],
+  ['Motor starting', '14 A for 1.5 seconds. Should not set off the alarm.', async () => { await settle(); set({ amps: 14 }); const a = await watch(1.5); set({ amps: 5 }); const b = await watch(3.5); return [only(a, 'SAFE') && only(b, 'SAFE') && !a.sound && !b.sound, 'Ignored the short spike']; }],
+  ['Wire getting warm', '48 °C. Should turn yellow and beep.', async () => { await reach({ temp: 48 }, 'WARNING'); const r = await watch(4); return [only(r, 'WARNING') && r.yellow && !r.green && r.sound, 'Yellow light and a beep']; }],
+  ['Wire too hot', '65 °C at a normal current, like a loose plug. Should blink red with a siren.', async () => { await reach({ temp: 65 }, 'DANGER'); const r = await watch(3); return [only(r, 'DANGER') && r.red && !r.green && r.sound, 'Red light and siren']; }],
+  ['Too much current', '12 A with a 10 A limit, wire still cool. Should blink red with a siren.', async () => { await reach({ amps: 12 }, 'DANGER'); const r = await watch(3); return [only(r, 'DANGER') && r.red && !r.green && r.sound, 'Red light and siren']; }],
+  ['Mute button', 'Press MUTE in danger. Sound should stop, red should keep blinking.', async () => { await reach({ temp: 65 }, 'DANGER'); await sleep(1); press(4, 'mute', true); await sleep(0.2); press(4, 'mute', false); await sleep(0.3); const r = await watch(3); return [only(r, 'DANGER') && r.red && !r.sound, 'Silent, red still blinking']; }],
+  ['Heat sensor unplugged', 'Should show a fault, never green.', async () => { await reach({ plugged: false }, 'FAULT'); const r = await watch(5.5); return [only(r, 'FAULT') && r.yellow && !r.green && r.sound, 'Yellow blinking, no green']; }],
+  ['Problem fixed', 'From 65 °C back to 28.5 °C. Should return to green by itself.', async () => { await reach({ temp: 65 }, 'DANGER'); await sleep(1); const ok = await settle(); await sleep(.3); const r = await watch(2); return [ok && only(r, 'SAFE') && r.green && !r.sound, 'Back to green']; }]
+];
+$('list').innerHTML = T.map(([n, d], i) => `<li><div><b>${n}</b><span>${d}</span></div><button class="b" data-i="${i}" aria-label="Run test: ${n}">Run</button><em id="r${i}" aria-live="polite"></em></li>`).join('');
+const look = () => $('device').scrollIntoView({ block: 'center', behavior: still ? 'auto' : 'smooth' });
+const lock = on => { busy = on; for (const e of document.querySelectorAll('#list button,#all,#reset,#temp,#amps,#limit,#plugged,#test,#mute')) e.disabled = on; };
+async function one(i) {
+  const e = $('r' + i); e.className = ''; e.textContent = 'Running…'; $('doing').textContent = `Test ${i + 1} of ${T.length}: ${T[i][0]}. ${T[i][1]}`;
+  if (now.status?.mode === 'demo') { w.postMessage({ reset: true }); show(); await sleep(0.1); await until(() => now.status, 6); }
+  const [ok, what] = await T[i][2]();
+  e.className = ok ? '' : 'bad'; e.textContent = ok ? `✓ Passed. ${what}.` : `✗ Did not pass. The device said ${state()}.`; $('doing').textContent += ' ' + e.textContent; await sleep(1); return ok;
+}
+$('list').addEventListener('click', async e => { const i = e.target.dataset.i; if (i === undefined || busy) return; lock(true); look(); try { await one(+i); } finally { lock(false); } });
+$('all').addEventListener('click', async () => {
+  if (busy) return; lock(true); look(); let n = 0; T.forEach((_, i) => $('r' + i).textContent = '');
+  try { for (let i = 0; i < T.length; i++) { $('all').textContent = `Running test ${i + 1} of ${T.length}`; if (await one(i)) n++; } set(normal); $('doing').textContent = `All tests finished: ${n} of ${T.length} passed.`; } finally { lock(false); $('all').textContent = `${n} of ${T.length} passed. Run again`; }
+});
+connect(); show();
+}
+</script></body></html>

@@ -13,6 +13,12 @@ A reading must stay high for 3 seconds before the alarm starts, so a motor start
 
 ![The four screens](docs/screens.png)
 
+## Try it online
+
+**[Open the simulator](https://vvvzinkk.github.io/TMAS-arduino/)**. It runs this program on a simulated Uno in your browser, with sliders for the wire's heat and current and eight ready-made tests. The sliders stand in for the real sensors.
+
+The page is in `docs/`. `docs/firmware.js` holds the compiled program, so it does not change by itself when you edit `wire_alert.ino`.
+
 ## Safety first
 
 - **Never cut, strip or open a mains wire, and never connect mains power to the Arduino or breadboard.** Both sensors work from outside the insulation.
